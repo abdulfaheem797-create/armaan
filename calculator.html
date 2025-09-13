@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Armaan's Calculator</title>
+  <style>
+    :root {
+      --bg-color: #f0f0f0;
+      --text-color: #333;
+      --display-bg: #fff;
+      --btn-bg: #eaeaea;
+      --btn-hover: #dcdcdc;
+    }
+
+    body.dark-mode {
+      --bg-color: #1e1e1e;
+      --text-color: #fff;
+      --display-bg: #2a2a2a;
+      --btn-bg: #333;
+      --btn-hover: #444;
+    }
+
+    body {
+      background: var(--bg-color);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: var(--text-color);
+    }
+
+    .calculator {
+      background: var(--display-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .dark-toggle {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .toggle-btn {
+      background-color: var(--btn-bg);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 15px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-color);
+      margin-top: 10px;
+    }
+
+    .toggle-btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .display {
+      background: var(--bg-color);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 15px;
+      min-height: 60px;
+      border: 1px solid #ccc;
+    }
+
+    #expression {
+      font-size: 18px;
+      text-align: right;
+    }
+
+    #result {
+      font-size: 24px;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 10px;
+    }
+
+    button {
+      height: 50px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--btn-bg);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      color: var(--text-color);
+    }
+
+    button:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .history {
+      margin-top: 20px;
+      max-height: 150px;
+      overflow-y: auto;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+      font-size: 14px;
+    }
+
+    .history h3 {
+      margin: 0 0 10px 0;
+    }
+
+    #clearHistoryBtn {
+      background-color: #ff4d4d;
+      color: white;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    #clearHistoryBtn:hover {
+      background-color: #e60000;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Armaan's Calculator</h1>
+
+    <div class="dark-toggle">
+      <button class="toggle-btn" onclick="toggleDarkMode()">Toggle Dark Mode</button>
+    </div>
+
+    <div class="display">
+      <div id="expression"></div>
+      <div id="result"></div>
+    </div>
+
+    <div class="buttons">
+      <button onclick="clearDisplay()">C</button>
+      <button onclick="appendValue('(')">(</button>
+      <button onclick="appendValue(')')">)</button>
+      <button onclick="appendValue('/')">/</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button onclick="appendValue('*')">*</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button onclick="appendValue('-')">-</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('+')">+</button>
+
+      <button onclick="appendValue('0')">0</button>
+      <button onclick="appendValue('.')">.</button>
+      <button onclick="calculate()">=</button>
+      <button onclick="backspace()">⌫</button>
+    </div>
+
+    <div class="history">
+      <h3>History</h3>
+      <ul id="historyList" style="list-style: none; padding-left: 0;"></ul>
+      <button id="clearHistoryBtn" onclick="clearHistory()">Clear History</button>
+    </div>
+  </div>
+
+  <script>
+    let expression = "";
+    const expressionEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+    const historyList = document.getElementById("historyList");
+
+    function appendValue(value) {
+      expression += value;
+      expressionEl.textContent = expression;
+      resultEl.textContent = "";
+    }
+
+    function clearDisplay() {
+      expression = "";
+      expressionEl.textContent = "";
+      resultEl.textContent = "";
+    }
+
+    function backspace() {
+      expression = expression.slice(0, -1);
+      expressionEl.textContent = expression;
+    }
+
+    function calculate() {
+      try {
+        const result = eval(expression);
+        resultEl.textContent = "= " + result;
+
+        // Add to history
+        const li = document.createElement("li");
+        li.textContent = `${expression} = ${result}`;
+        historyList.prepend(li);
+
+        // Reset expression
+        expression = "";
+      } catch (error) {
+        resultEl.textContent = "Error";
+      }
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+
+    function clearHistory() {
+      historyList.innerHTML = "";           // Clear history
+      expression = "";                      // Reset current expression
+      expressionEl.textContent = "";        // Clear expression display
+      resultEl.textContent = "";            // Clear result display
+    }
+  </script>
+</body>
+</html>
